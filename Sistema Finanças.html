@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controle Financeiro</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F2F1EE;--surface:#FFFFFF;--ink:#2B2B29;--muted:#7A7974;--line:#DEDCD7;--btn:#2B2B29;--btn-ink:#F2F1EE;--bar:#B9B7B1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1C1C1B;--surface:#262625;--ink:#EDECE8;--muted:#9A9893;--line:#3A3A38;--btn:#EDECE8;--btn-ink:#1C1C1B;--bar:#6A6965;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1C1C1B;--surface:#262625;--ink:#EDECE8;--muted:#9A9893;--line:#3A3A38;--btn:#EDECE8;--btn-ink:#1C1C1B;--bar:#6A6965;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Public Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:600px;margin:0 auto;padding:28px 20px 48px}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.topo span{color:var(--muted);font-size:14px}
+h1{font-size:15px;font-weight:500;color:var(--muted);margin:0 0 4px}
+h2{font-size:15px;font-weight:600;margin:24px 0 8px}
+.saldo{font-size:44px;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px;line-height:1.1}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.card,form{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card small{display:block;color:var(--muted);font-size:13px}
+.card strong{font-size:18px;font-weight:600}
+form{display:grid;gap:12px;padding:16px}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;font-weight:500;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--btn);color:var(--btn-ink)}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.mini{padding:5px 9px;font-size:14px;color:var(--muted)}
+.acoes{display:flex;gap:8px}
+.abas{display:flex;gap:8px;margin:20px 0 4px}
+.abas button{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.abas button[aria-selected="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.filtro{display:flex;gap:8px;align-items:end;margin:12px 0}
+.filtro label{flex:1}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.info{flex:1;min-width:0}
+.info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info small{color:var(--muted);font-size:13px}
+.valor{font-weight:600}.valor.saida{font-weight:400;color:var(--muted)}
+.vazio{color:var(--muted);padding:16px 0;border-bottom:1px solid var(--line)}
+.erro{color:var(--muted);font-size:14px;min-height:20px;margin:0}
+.barra{display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.barra i{display:block;height:8px;border-radius:4px;background:var(--bar)}
+.barra b{text-align:right;font-weight:500}
+.rolagem{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+@media (max-width:420px){.saldo{font-size:36px}.barra{grid-template-columns:90px 1fr 80px}}
+</style>
+</head>
+<body>
+<main>
+<section id="telaLogin">
+  <h1>Controle Financeiro</h1>
+  <p class="saldo" style="font-size:28px">Entre ou crie sua conta</p>
+  <form id="formLogin">
+    <label>Usuário<input id="usuario" type="text" maxlength="20" autocomplete="username" required></label>
+    <label>Senha<input id="senha" type="password" minlength="4" autocomplete="current-password" required></label>
+    <p class="erro">As contas ficam salvas só neste navegador e neste endereço (link). Em outro aparelho ou link, é preciso criar a conta de novo.</p>
+    <p class="erro" id="erroLogin" role="status"></p>
+    <div class="acoes"><button type="submit">Entrar</button><button type="button" class="sec" id="criar">Criar conta</button></div>
+  </form>
+</section>
+
+<section id="telaApp" hidden>
+  <div class="topo"><span id="ola"></span><button class="sec mini" id="sair">Sair</button></div>
+  <h1>Saldo do período</h1>
+  <p class="saldo" id="saldo">R$ 0,00</p>
+  <div class="cards">
+    <div class="card"><small>Receitas</small><strong id="receitas">R$ 0,00</strong></div>
+    <div class="card"><small>Despesas</small><strong id="despesas">R$ 0,00</strong></div>
+  </div>
+
+  <form id="form">
+    <div class="linha">
+      <label>Tipo<select id="tipo"><option value="R">Receita</option><option value="D">Despesa</option></select></label>
+      <label>Categoria<select id="cat"></select></label>
+    </div>
+    <div class="linha">
+      <label>Valor (R$)<input id="valor" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required></label>
+      <label>Data<input id="data" type="date" required></label>
+    </div>
+    <label>Descrição<input id="desc" type="text" maxlength="40" placeholder="Ex.: Salário, Aluguel" required></label>
+    <p class="erro" id="erro" role="status"></p>
+    <div class="acoes"><button type="submit" id="salvarBtn">Adicionar registro</button><button type="button" class="sec" id="cancelar" hidden>Cancelar edição</button></div>
+  </form>
+
+  <div class="abas" role="tablist">
+    <button role="tab" id="abaReg" aria-selected="true">Registros</button>
+    <button role="tab" id="abaRel" aria-selected="false">Relatório</button>
+  </div>
+  <div class="filtro">
+    <label>Mês<input id="mes" type="month"></label>
+    <button class="sec" id="todos" type="button">Todos os meses</button>
+  </div>
+
+  <div id="painelReg"><ul id="lista"></ul></div>
+
+  <div id="painelRel" hidden>
+    <h2>Despesas por categoria</h2><div id="relDes"></div>
+    <h2>Receitas por categoria</h2><div id="relRec"></div>
+    <h2>Resumo mensal</h2>
+    <div class="rolagem"><table><thead><tr><th>Mês</th><th>Receitas</th><th>Despesas</th><th>Saldo</th></tr></thead><tbody id="relMes"></tbody></table></div>
+  </div>
+</section>
+</main>
+
+<script>
+var CATS = ["Salário","Alimentação","Moradia","Transporte","Saúde","Lazer","Educação","Outros"];
+var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+var $ = function (id) { return document.getElementById(id); };
+var usuario = null, regs = [], editando = null;
+
+/* Armazenamento duplo: memória + localStorage + IndexedDB. Se um for apagado, o outro recupera. */
+var mem = {}, IDB = null;
+function abrirIDB() {
+  var p = new Promise(function (res) {
+    try { var q = indexedDB.open("financas", 1); q.onupgradeneeded = function () { q.result.createObjectStore("kv"); }; q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; } catch (e) { res(null); }
+  });
+  return Promise.race([p, new Promise(function (res) { setTimeout(function () { res(null); }, 2000); })]);
+}
+function idbTodos() {
+  return new Promise(function (res) {
+    if (!IDB) return res({});
+    try { var out = {}, c = IDB.transaction("kv").objectStore("kv").openCursor(); c.onsuccess = function () { var x = c.result; if (x) { out[x.key] = x.value; x.continue(); } else res(out); }; c.onerror = function () { res({}); }; } catch (e) { res({}); }
+  });
+}
+function idbSet(k, t) { if (!IDB) return; try { IDB.transaction("kv", "readwrite").objectStore("kv").put(t, k); } catch (e) {} }
+function ler(k, def) { try { return k in mem ? JSON.parse(mem[k]) : def; } catch (e) { return def; } }
+function gravar(k, v) {
+  var t = JSON.stringify(v), ok = false; mem[k] = t;
+  try { localStorage.setItem(k, t); ok = localStorage.getItem(k) === t; } catch (e) {}
+  idbSet(k, t);
+  return ok || !!IDB;
+}
+async function iniciar() {
+  IDB = await abrirIDB();
+  var doIdb = await idbTodos();
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf("fin-") === 0) mem[k] = localStorage.getItem(k); } } catch (e) {}
+  Object.keys(doIdb).forEach(function (k) { if (!(k in mem)) mem[k] = doIdb[k]; });
+}
+var AVISO = "Este ambiente não permite salvar dados no navegador, então nada fica guardado. Abra o arquivo financas.html direto no computador ou hospede em um site como o Netlify.";
+function salvarRegs() { if (!gravar("fin-dados-" + usuario, regs)) $("erro").textContent = AVISO; }
+
+async function hash(s) {
+  if (!window.crypto || !crypto.subtle) return s;
+  var b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+}
+function hoje() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function dataBR(s) { var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+
+/* ---------- Conta ---------- */
+async function entrar(criar) {
+  var nome = $("usuario").value.trim().toLowerCase(), senha = $("senha").value.trim(), erro = $("erroLogin");
+  if (!nome || senha.length < 4) { erro.textContent = "Informe usuário e uma senha com 4 ou mais caracteres."; return; }
+  var users = ler("fin-usuarios", {});
+  var h = await hash(senha);
+  if (criar) {
+    if (users[nome]) { erro.textContent = "Este usuário já existe. Escolha outro nome."; return; }
+    users[nome] = h;
+    if (!gravar("fin-usuarios", users)) { erro.textContent = AVISO; return; }
+  } else if (!users[nome]) { erro.textContent = "Usuário não encontrado neste navegador. Contas ficam salvas só onde foram criadas: clique em Criar conta."; return; }
+  else if (users[nome] !== h) { erro.textContent = "Senha incorreta."; return; }
+  erro.textContent = ""; gravar("fin-sessao", nome); abrirApp(nome);
+}
+function abrirApp(nome) {
+  usuario = nome; regs = ler("fin-dados-" + nome, []);
+  $("telaLogin").hidden = true; $("telaApp").hidden = false;
+  $("ola").textContent = "Olá, " + nome;
+  $("data").value = hoje(); $("mes").value = hoje().slice(0, 7);
+  desenhar();
+}
+$("formLogin").addEventListener("submit", function (e) { e.preventDefault(); entrar(false); });
+$("criar").onclick = function () { entrar(true); };
+$("sair").onclick = function () { gravar("fin-sessao", ""); usuario = null; $("telaApp").hidden = true; $("telaLogin").hidden = false; $("senha").value = ""; };
+
+/* ---------- Registros ---------- */
+CATS.forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = c; $("cat").appendChild(o); });
+
+function filtrados() {
+  var m = $("mes").value;
+  return regs.filter(function (r) { return !m || r.data.slice(0, 7) === m; })
+             .sort(function (a, b) { return b.data.localeCompare(a.data); });
+}
+function soma(lista, tipo) { return lista.filter(function (r) { return r.tipo === tipo; }).reduce(function (t, r) { return t + r.valor; }, 0); }
+
+function desenhar() {
+  var lista = filtrados(), rec = soma(lista, "R"), des = soma(lista, "D");
+  $("saldo").textContent = brl.format(rec - des);
+  $("receitas").textContent = brl.format(rec);
+  $("despesas").textContent = brl.format(des);
+  var ul = $("lista"); ul.innerHTML = "";
+  lista.forEach(function (r) {
+    var li = document.createElement("li");
+    var info = document.createElement("div"); info.className = "info";
+    var n = document.createElement("span"); n.textContent = r.desc;
+    var s = document.createElement("small"); s.textContent = r.cat + " • " + dataBR(r.data);
+    info.appendChild(n); info.appendChild(s);
+    var v = document.createElement("span"); v.className = "valor" + (r.tipo === "D" ? " saida" : "");
+    v.textContent = (r.tipo === "R" ? "+ " : "− ") + brl.format(r.valor);
+    var be = document.createElement("button"); be.className = "sec mini"; be.type = "button"; be.textContent = "Editar";
+    be.onclick = function () { editar(r.id); };
+    var bx = document.createElement("button"); bx.className = "sec mini"; bx.type = "button"; bx.textContent = "Excluir";
+    bx.setAttribute("aria-label", "Excluir " + r.desc);
+    bx.onclick = function () { regs = regs.filter(function (x) { return x.id !== r.id; }); salvarRegs(); if (editando === r.id) sairEdicao(); desenhar(); };
+    li.appendChild(info); li.appendChild(v); li.appendChild(be); li.appendChild(bx); ul.appendChild(li);
+  });
+  if (!lista.length) ul.innerHTML = '<li class="vazio">Nenhum registro neste período. Adicione uma receita ou despesa acima.</li>';
+  relatorio(lista);
+}
+
+function editar(id) {
+  var r = regs.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  editando = id;
+  $("tipo").value = r.tipo; $("cat").value = r.cat; $("valor").value = r.valor; $("data").value = r.data; $("desc").value = r.desc;
+  $("salvarBtn").textContent = "Salvar alterações"; $("cancelar").hidden = false;
+  $("form").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function sairEdicao() { editando = null; $("form").reset(); $("data").value = hoje(); $("salvarBtn").textContent = "Adicionar registro"; $("cancelar").hidden = true; }
+$("cancelar").onclick = sairEdicao;
+
+$("form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var valor = parseFloat($("valor").value), desc = $("desc").value.trim();
+  if (!desc || !(valor > 0) || !$("data").value) { $("erro").textContent = "Informe descrição, data e um valor maior que zero."; return; }
+  $("erro").textContent = "";
+  var novo = { id: editando || Date.now(), tipo: $("tipo").value, cat: $("cat").value, desc: desc, valor: valor, data: $("data").value };
+  if (editando) regs = regs.map(function (x) { return x.id === editando ? novo : x; }); else regs.push(novo);
+  salvarRegs(); sairEdicao(); desenhar();
+});
+
+/* ---------- Relatório ---------- */
+function barras(el, lista, tipo) {
+  var itens = lista.filter(function (r) { return r.tipo === tipo; }), tot = soma(itens, tipo);
+  var porCat = {}; itens.forEach(function (r) { porCat[r.cat] = (porCat[r.cat] || 0) + r.valor; });
+  el.innerHTML = "";
+  var chaves = Object.keys(porCat).sort(function (a, b) { return porCat[b] - porCat[a]; });
+  if (!chaves.length) { el.innerHTML = '<div class="vazio">Sem dados neste período.</div>'; return; }
+  chaves.forEach(function (c) {
+    var d = document.createElement("div"); d.className = "barra";
+    var a = document.createElement("span"); a.textContent = c;
+    var w = document.createElement("div"), i = document.createElement("i"); i.style.width = Math.round(porCat[c] / tot * 100) + "%"; w.appendChild(i);
+    var b = document.createElement("b"); b.textContent = brl.format(porCat[c]);
+    d.appendChild(a); d.appendChild(w); d.appendChild(b); el.appendChild(d);
+  });
+}
+function relatorio(lista) {
+  barras($("relDes"), lista, "D"); barras($("relRec"), lista, "R");
+  var meses = {}; regs.forEach(function (r) { var m = r.data.slice(0, 7); meses[m] = meses[m] || { R: 0, D: 0 }; meses[m][r.tipo] += r.valor; });
+  var corpo = $("relMes"); corpo.innerHTML = "";
+  Object.keys(meses).sort().reverse().forEach(function (m) {
+    var tr = document.createElement("tr"), p = m.split("-");
+    [p[1] + "/" + p[0], brl.format(meses[m].R), brl.format(meses[m].D), brl.format(meses[m].R - meses[m].D)].forEach(function (t) { var td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+    corpo.appendChild(tr);
+  });
+  if (!Object.keys(meses).length) corpo.innerHTML = '<tr><td colspan="4">Sem dados ainda.</td></tr>';
+}
+
+/* ---------- Abas e filtro ---------- */
+function aba(rel) {
+  $("painelReg").hidden = rel; $("painelRel").hidden = !rel;
+  $("abaReg").setAttribute("aria-selected", String(!rel)); $("abaRel").setAttribute("aria-selected", String(rel));
+}
+$("abaReg").onclick = function () { aba(false); }; $("abaRel").onclick = function () { aba(true); };
+$("mes").addEventListener("change", desenhar);
+$("todos").onclick = function () { $("mes").value = ""; desenhar(); };
+
+iniciar().then(function () {
+  var sessao = ler("fin-sessao", "");
+  if (sessao && ler("fin-usuarios", {})[sessao]) abrirApp(sessao);
+});
+</script>
+</body>
+</html>
